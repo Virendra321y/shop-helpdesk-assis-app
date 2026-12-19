@@ -3,6 +3,7 @@ package com.virendra.shophelpdesk.service;
 import com.virendra.shophelpdesk.dto.ChatResponse;
 import com.virendra.shophelpdesk.dto.ComplaintClassification;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -35,13 +36,13 @@ public class ChatServiceImpl implements ChatService {
             Do not include markdown or any text outside the JSON object.
             """;
 
-    private final ChatClient chatClient;
-
+    private ChatClient chatClient;
     // Stores conversation history only while this application process is running.
     private final ConcurrentHashMap<String, List<String>> conversations = new ConcurrentHashMap<>();
 
-    // Spring provides the configured ChatClient builder; build one client for this service.
-    public ChatServiceImpl(ChatClient.Builder chatClientBuilder) {
+    // Spring injects its configured builder and this method creates the client used for model calls.
+    @Autowired
+    public void setChatClientBuilder(ChatClient.Builder chatClientBuilder) {
         this.chatClient = chatClientBuilder.build();
     }
 
