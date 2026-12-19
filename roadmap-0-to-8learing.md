@@ -18,13 +18,16 @@ CRUD is a useful introductory analogy for some application concepts, but an AI c
 
 - **Level 0 — Setup and basic concepts: Complete**
 - **Level 1 — Simple chat endpoint: Complete**
-- **Levels 2–8: Not started**
+- **Level 2 — Prompting: Implemented**
+- **Level 3 — Structured output: Basic implementation (validation later)**
+- **Level 4 — Conversation memory: Implemented (in-memory, per application run)**
+- **Levels 5–8: Not started**
 
-The current application has a stateless `POST /api/chat` endpoint. Its basic request flow is:
+The application has a `POST /api/chat` endpoint with in-memory conversation history. Its request flow is:
 
 `Client → Spring Boot controller → chat service / ChatClient → AI model → JSON response`
 
-Keep the first version stateless: one request in and one answer out. Do not add a database, conversation memory, RAG, tools, or agents until the relevant levels.
+Conversation history is currently limited to the last 10 exchanges and is cleared when the application restarts. RAG, tools, and agents are not implemented yet.
 
 > **Credential reminder:** Keep model-provider API keys out of source code, screenshots, and messages. Use an environment variable or a secret manager, and check the application configuration before sharing or committing the project.
 
@@ -137,6 +140,17 @@ A model does not automatically retain application conversation history. The appl
 - Assign a `conversationId` to each conversation.
 - Store and retrieve messages using that ID.
 - Include the relevant history in later model requests.
+- The current learning version uses an in-memory map; persistent storage can be added later.
+
+**Implemented in this project**
+
+- `POST /api/chat` accepts an optional `conversationId`. If omitted, the response returns a newly generated ID.
+- The application keeps up to 10 exchanges per conversation in memory and sends that history with later requests.
+- This learning implementation is not persistent: restarting the application clears all conversations. It does not authenticate users; production applications must bind conversations to an authorized user.
+
+### Level 3 implementation note
+
+The complaint endpoint asks Spring AI to map the model response to a Java record. Detailed validation and error handling are intentionally deferred for this learning version.
 
 **Test**
 
@@ -251,9 +265,9 @@ Use an AI tutor as a guide, not as a substitute for understanding:
 
 - [x] Level 0 — Setup and basic concepts
 - [x] Level 1 — Simple chat endpoint
-- [ ] Level 2 — Prompting
-- [ ] Level 3 — Structured output
-- [ ] Level 4 — Conversation memory
+- [x] Level 2 — Prompting
+- [x] Level 3 — Structured output (basic; validation deferred)
+- [x] Level 4 — Conversation memory
 - [ ] Level 5 — RAG
 - [ ] Level 6 — Tool calling
 - [ ] Level 7 — Workflows and agentic AI
